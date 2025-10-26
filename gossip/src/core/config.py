@@ -46,6 +46,21 @@ class Config:
     MODEL_CACHE_DIR: str = os.getenv("MODEL_CACHE_DIR", "/tmp/model_cache")
     PYTORCH_DEVICE: str = os.getenv("PYTORCH_DEVICE", "cpu")  # cpu, cuda, cuda:0, etc.
 
+    # vLLM Adapter Configuration
+    VLLM_MODEL: str = os.getenv("VLLM_MODEL", "facebook/opt-125m")
+    VLLM_HOST: str = os.getenv("VLLM_HOST", "0.0.0.0")
+    VLLM_PORT: int = int(os.getenv("VLLM_PORT", "8000"))
+    VLLM_TENSOR_PARALLEL: int = int(os.getenv("VLLM_TENSOR_PARALLEL", "1"))
+    VLLM_GPU_MEM_UTIL: str = os.getenv("VLLM_GPU_MEM_UTIL", "0.9")
+    VLLM_TRUST_REMOTE_CODE: bool = os.getenv("VLLM_TRUST_REMOTE_CODE", "true").lower() == "true"
+    VLLM_EXTRA_ARGS: str = os.getenv("VLLM_EXTRA_ARGS", "[]")  # JSON-encoded list; parsed by adapter
+    VLLM_EXTERNAL_SERVER: bool = os.getenv("VLLM_EXTERNAL_SERVER", "false").lower() == "true"
+
+    # Adapter service
+    ADAPTER_HOST: str = os.getenv("ADAPTER_HOST", "0.0.0.0")
+    ADAPTER_PORT: int = int(os.getenv("ADAPTER_PORT", "8343"))
+    VLLM_PREWARM_PROMPTS: str = os.getenv("VLLM_PREWARM_PROMPTS", '["Hello"]')  # JSON string; parsed by adapter
+
     @classmethod
     def get_worker_id(cls) -> str:
         """Get or generate worker ID."""
@@ -81,6 +96,8 @@ class Config:
         print(f"Worker ID: {cls.get_worker_id()}")
         print(f"Report Interval: {cls.REPORT_INTERVAL}s")
         print(f"Log Level: {cls.LOG_LEVEL}")
+        print(f"vLLM: model={cls.VLLM_MODEL} host={cls.VLLM_HOST}:{cls.VLLM_PORT} external={cls.VLLM_EXTERNAL_SERVER}")
+        print(f"Adapter: {cls.ADAPTER_HOST}:{cls.ADAPTER_PORT}")
         print("=" * 60)
 
 

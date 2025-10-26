@@ -16,3 +16,10 @@ numpy>=1.24.0
 # Development/Testing
 # pytest>=7.4.0
 # pytest-timeout>=2.1.0
+
+vllm>=0.6.0
+fastapi>=0.111
+uvicorn>=0.30
+requests>=2.31
+pydantic>=2.7
+

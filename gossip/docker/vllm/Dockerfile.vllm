@@ -1,0 +1,34 @@
+# Dockerfile for vLLM Adapter
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install deps
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy code (flat or package layout works with the entrypoint fallback imports)
+COPY src/core/config.py ./core/config.py
+COPY src/vllm/adapter_server.py ./vllm/adapter_server.py
+COPY docker/vllm/entrypoint_vllm.py ./entrypoint_vllm.py
+RUN chmod +x entrypoint_vllm.py
+
+# Non-root
+RUN useradd -m -u 1000 vllm && chown -R vllm:vllm /app
+USER vllm
+
+# Env (override in compose/k8s)
+ENV BIND_HOST=0.0.0.0
+ENV ADAPTER_PORT=8343
+ENV VLLM_HOST=0.0.0.0
+ENV VLLM_PORT=8000
+ENV LOG_LEVEL=INFO
+
+# Expose adapter and vLLM HTTP ports
+EXPOSE 8343 8000
+
+# Healthcheck hits adapter → which checks vLLM /v1/models
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD python3 -c "import requests,os; exit(0) if requests.get(f'http://127.0.0.1:{os.getenv(\"ADAPTER_PORT\",\"8343\")}/healthz',timeout=2).ok else exit(1)" || exit 1
+
+CMD ["python3", "-u", "entrypoint_vllm.py"]
